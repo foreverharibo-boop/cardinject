@@ -72,14 +72,26 @@ test('in-window profile settings preserve selection, isolate main chat, and foll
     assert.equal(await page.locator('#ci-list option[value^="preset_after_"]').count(),2);
     assert.equal(await page.locator('#ci-list select.ci-sel').first().inputValue(),'preset_after_rules');
     assert.equal(await page.locator('#ci-settings-toggle').textContent().then(text=>text.trim()),'');
-    assert.equal(await page.locator('#ci-settings-toggle svg').count(),1);
+    assert.equal(await page.locator('#ci-settings-toggle .fa-solid.fa-gear').count(),1);
     assert.equal(await page.locator('#ci-settings-toggle').getAttribute('aria-label'),'연결 프로필 설정');
     assert.equal(await page.locator('#ci-status').isVisible(),false);
     const gap=await page.evaluate(()=>document.querySelector('.ci-card').getBoundingClientRect().top-document.getElementById('ci-add-cat').getBoundingClientRect().bottom);
     assert.ok(gap<=20,`Empty status must not reserve a blank row: ${gap}px`);
     assert.equal(await page.locator('#ci-modal').evaluate(n=>getComputedStyle(n).scrollbarWidth),'none');
     await page.locator('.ci-ta').evaluate(n=>{n.value='Long content\n'.repeat(100);});
-    assert.deepEqual(await page.locator('.ci-ta').evaluate(n=>{n.scrollTop=100;return [getComputedStyle(n).scrollbarWidth,n.scrollTop>0];}),['none',true]);
+    assert.deepEqual(await page.locator('.ci-ta').evaluate(n=>{n.scrollTop=100;return [getComputedStyle(n).resize,getComputedStyle(n).maxHeight,n.scrollTop>0];}),['vertical','none',true]);
+    // Drag the native corner rather than setting height directly: hidden scrollbars
+    // must not accidentally remove the browser's resize affordance again.
+    await page.locator('.ci-ta').scrollIntoViewIfNeeded();
+    if(process.env.CI_RESIZE_SCREENSHOT)await page.locator('.ci-ta').screenshot({path:process.env.CI_RESIZE_SCREENSHOT});
+    const beforeResize=await page.locator('.ci-ta').boundingBox();
+    await page.mouse.move(beforeResize.x+beforeResize.width-4,beforeResize.y+beforeResize.height-4);
+    await page.mouse.down();
+    await page.mouse.move(beforeResize.x+beforeResize.width-4,beforeResize.y+beforeResize.height+190,{steps:12});
+    await page.mouse.up();
+    const afterResize=await page.locator('.ci-ta').boundingBox();
+    assert.ok(afterResize.height>260,`Native resize is limited or missing: ${JSON.stringify({beforeResize,afterResize})}`);
+    assert.equal(afterResize.width,beforeResize.width);
     await page.locator('#ci-modal').evaluate(n=>{n.scrollTop=0;});
     await page.setViewportSize({width:375,height:480});
     await page.waitForFunction(()=>document.getElementById('ci-modal').scrollHeight>document.getElementById('ci-modal').clientHeight);

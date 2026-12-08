@@ -623,10 +623,7 @@ function buildModal() {
     </div>
     <div class="ci-header-actions">
       <button type="button" class="ci-settings-btn" id="ci-settings-toggle" aria-label="연결 프로필 설정" aria-expanded="false" aria-controls="ci-settings-panel" title="연결 프로필 설정">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <path d="M19.39 10.70 L21.36 10.35 L21.36 13.65 L19.39 13.30 L18.14 16.30 L19.78 17.45 L17.45 19.78 L16.30 18.14 L13.30 19.39 L13.65 21.36 L10.35 21.36 L10.70 19.39 L7.70 18.14 L6.55 19.78 L4.22 17.45 L5.86 16.30 L4.61 13.30 L2.64 13.65 L2.64 10.35 L4.61 10.70 L5.86 7.70 L4.22 6.55 L6.55 4.22 L7.70 5.86 L10.70 4.61 L10.35 2.64 L13.65 2.64 L13.30 4.61 L16.30 5.86 L17.45 4.22 L19.78 6.55 L18.14 7.70 Z"/>
-          <circle cx="12" cy="12" r="3"/>
-        </svg>
+        <i class="fa-solid fa-gear" aria-hidden="true"></i>
       </button>
       <button type="button" class="ci-x" id="ci-x" aria-label="CardInject 닫기">×</button>
     </div>

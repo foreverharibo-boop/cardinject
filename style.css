@@ -214,9 +214,9 @@
     border-radius: 8px;
     font-size: 12.5px; color: var(--ci-fg); line-height: 1.6;
     font-family: inherit;
-    resize: vertical; outline: none;
+    resize: vertical !important; outline: none;
     min-height: 100px;
-    max-height: 260px;
+    max-height: none !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
     transition: border-color .15s;
@@ -359,7 +359,7 @@
 }
 #ci-modal .ci-settings-btn:hover { background: var(--ci-hover); }
 #ci-modal .ci-settings-btn[aria-expanded="true"] { color: var(--ci-accent); }
-#ci-modal .ci-settings-btn svg { display: block; flex-shrink: 0; }
+#ci-modal .ci-settings-btn i { font-size: 16px; line-height: 1; }
 #ci-modal .ci-settings-panel { padding: 12px 20px; background: var(--ci-surface); border-bottom: 1px solid var(--ci-border); }
 #ci-modal .ci-settings-panel label { display: block; margin-bottom: 6px; color: var(--ci-fg); font-size: 12px; font-weight: 600; }
 #ci-modal #ci-profile-sel { width: 100%; box-sizing: border-box; }
@@ -369,8 +369,18 @@
 #ci-modal .ci-char-sel { min-width: 0; }
 .ci-own-toast { border: 1px solid var(--ci-border); }
 
-/* Hide only scrollbar decoration; wheel, touch and keyboard scrolling remain. */
-#ci-modal, #ci-modal .ci-ta { scrollbar-width: none !important; }
-#ci-modal::-webkit-scrollbar, #ci-modal .ci-ta::-webkit-scrollbar {
+/* Keep the window scrollbar hidden, without suppressing native textarea resizing. */
+#ci-modal { scrollbar-width: none !important; }
+#ci-modal::-webkit-scrollbar {
     display: none !important; width: 0 !important; height: 0 !important;
 }
+
+/* Reserve the native corner grip, while keeping the scrollbar track/ thumb invisible. */
+#ci-modal .ci-ta {
+    scrollbar-width: auto !important;
+    scrollbar-color: transparent transparent !important;
+}
+#ci-modal .ci-ta::-webkit-scrollbar { display: block !important; width: 12px !important; height: 12px !important; }
+#ci-modal .ci-ta::-webkit-scrollbar-track,
+#ci-modal .ci-ta::-webkit-scrollbar-thumb,
+#ci-modal .ci-ta::-webkit-scrollbar-corner { background: transparent !important; border: 0 !important; box-shadow: none !important; }
