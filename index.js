@@ -160,8 +160,8 @@ async function callGenerate(prompt) {
         throw new Error('ST 백그라운드 요청 서비스를 찾을 수 없어요. SillyTavern을 업데이트해주세요.');
     }
 
-    const profileId = _analysisProfileId ?? ensureGlobalSettings().connectionProfileId;
-    if (!profileId) throw new Error('확장 탭에서 연결 프로필을 먼저 선택해주세요.');
+    const profileId = getAnalysisProfileId();
+    if (!profileId) throw new Error('CardInject 창 오른쪽 위 설정에서 연결 프로필을 먼저 선택해주세요.');
 
     const profile = typeof service.getProfile === 'function' ? service.getProfile(profileId) : null;
     if (typeof service.isProfileSupported === 'function' && profile && !service.isProfileSupported(profile)) {
@@ -290,7 +290,7 @@ function getSheet(idx) {
 }
 
 // ── Connection Profiles ───────────────────────────────────────────────────────
-// ST 설정 패널의 실제 <select id="connection_profiles"> DOM을 직접 읽고 조작함.
+// ST 설정 패널의 연결 프로필 목록은 읽기만 하며 본채팅 선택을 변경하지 않음.
 // (내부 데이터 구조가 ST 버전마다 달라서, 화면에 이미 렌더링된 select의
 //  option 목록을 그대로 읽는 게 가장 안정적)
 
@@ -307,7 +307,7 @@ function getConnectionProfiles() {
     const service = getCtx()?.ConnectionManagerRequestService;
     if (service && typeof service.getSupportedProfiles === 'function') {
         const profiles = service.getSupportedProfiles();
-        if (Array.isArray(profiles) && profiles.length) {
+        if (Array.isArray(profiles)) {
             return profiles.map(p => ({ id: p.id, name: p.name || p.id }));
         }
     }
@@ -605,7 +605,6 @@ function positionModal() {
 let backdropEl = null;
 let modalEl    = null;
 let analyzing  = false;
-let _analysisProfileId = null;     // 백그라운드 생성에 사용할 연결 프로필
 let vpListeners = [];
 
 function buildModal() {
@@ -622,8 +621,18 @@ function buildModal() {
       <span class="ci-icon"><i class="fa-solid fa-syringe"></i></span>
       CardInject
     </div>
-    <button class="ci-x" id="ci-x">×</button>
+    <div class="ci-header-actions">
+      <button type="button" class="ci-settings-btn" id="ci-settings-toggle" aria-expanded="false" aria-controls="ci-settings-panel" title="연결 프로필 설정">설정</button>
+      <button type="button" class="ci-x" id="ci-x" aria-label="CardInject 닫기">×</button>
+    </div>
   </div>
+
+  <section class="ci-settings-panel" id="ci-settings-panel" aria-label="CardInject 설정" hidden>
+    <label for="ci-profile-sel">분석용 연결 프로필</label>
+    <select class="ci-sel" id="ci-profile-sel" aria-describedby="ci-profile-help ci-profile-status"></select>
+    <p id="ci-profile-help" class="ci-settings-help">캐시트 AI 분석에 사용할 프로필이에요. 본채팅 연결은 바뀌지 않아요. 선택하면 자동 저장돼요.</p>
+    <p id="ci-profile-status" class="ci-settings-help" role="status"></p>
+  </section>
 
   <div class="ci-charbar">
     <i class="fa-solid fa-user ci-char-ico"></i>
@@ -655,6 +664,21 @@ function buildModal() {
     document.documentElement.appendChild(modalEl);
 
     modalEl.querySelector('#ci-x').onclick       = closeModal;
+    modalEl.querySelector('#ci-settings-toggle').onclick = () => {
+        const panel = modalEl.querySelector('#ci-settings-panel');
+        panel.hidden = !panel.hidden;
+        modalEl.querySelector('#ci-settings-toggle').setAttribute('aria-expanded', String(!panel.hidden));
+        if (!panel.hidden) {
+            renderConnectionProfiles();
+            modalEl.scrollTop = 0;
+            modalEl.querySelector('#ci-profile-sel').focus({ preventScroll: true });
+        }
+    };
+    modalEl.querySelector('#ci-profile-sel').onchange = e => {
+        ensureGlobalSettings().connectionProfileId = e.target.value;
+        save();
+        renderConnectionProfiles();
+    };
     modalEl.querySelector('#ci-analyze').onclick  = doAnalyze;
     modalEl.querySelector('#ci-add-cat').onclick  = addManualCategory;
     modalEl.querySelector('#ci-apply').onclick    = async () => { await applyInjections(); setStatus('✓ 주입 적용 완료!', 'ok'); };
@@ -690,6 +714,7 @@ function openModal() {
     }
 
     populateCharSel();
+    renderConnectionProfiles();
     const s = ensureSettings();
     const pill = modalEl.querySelector('#ci-pill');
     pill.textContent = `${s.categories.length}개`;
@@ -1117,37 +1142,11 @@ async function doReset() {
     setStatus('초기화 완료.','ok');
 }
 
-// ── Panel ─────────────────────────────────────────────────────────────────────
+// ── In-window settings / wand entry ───────────────────────────────────────────
 
-function setupPanel() {
-    try {
-        $('#extensions_settings').append(`
-<div class="inline-drawer" id="ci-drawer">
-  <div class="inline-drawer-toggle inline-drawer-header">
-    <b><i class="fa-solid fa-syringe" style="margin-right:6px"></i>CardInject</b>
-    <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
-  </div>
-  <div class="inline-drawer-content">
-    <div id="ci-profile-wrap" style="display:none;padding:8px 0">
-      <div style="font-size:11px;color:#888;margin-bottom:4px;font-weight:600">연결 프로필</div>
-      <select id="ci-profile-sel" style="width:100%;padding:5px 8px;font-size:12px;border:1px solid #ddd;border-radius:6px;background:#fff;box-sizing:border-box">
-        <option value="">— 선택 —</option>
-      </select>
-    </div>
-  </div>
-</div>`);
-        // 본채팅 연결은 바꾸지 않고, 이 프로필로 백그라운드 요청만 보냄.
-        $(document).on('change', '#ci-profile-sel', function () {
-            const id = $(this).val();
-            if (id === undefined || id === null) return;
-            _analysisProfileId = id;
-            ensureGlobalSettings().connectionProfileId = id;
-            save();
-        });
-        console.log('[CI] 패널 완료 ✓');
-    } catch (e) {
-        console.error('[CI] 패널 오류:', e);
-    }
+function getAnalysisProfileId() {
+    const settings = ensureGlobalSettings();
+    return settings.connectionProfileId ?? settings.analysisProfileId ?? '';
 }
 
 function setupWand() {
@@ -1166,45 +1165,40 @@ function setupWand() {
     }
 }
 
-async function loadProfilesIntoPanel() {
+function renderConnectionProfiles() {
+    const select = modalEl?.querySelector('#ci-profile-sel');
+    const status = modalEl?.querySelector('#ci-profile-status');
+    if (!select || !status) return;
+    const saved = getAnalysisProfileId();
+    select.replaceChildren(new Option('— 연결 프로필 선택 —', ''));
+    let profiles = [];
+    let failed = false;
     try {
-        const profiles = getConnectionProfiles();
-
-        if (!profiles || !profiles.length) {
-            console.log('[CI] 연결 프로필 목록을 못 찾음 — 패널에서 숨김');
-            return;
-        }
-        console.log('[CI] 프로필 발견:', profiles.length + '개');
-
-        const sel = document.querySelector('#ci-profile-sel');
-        const wrap = document.querySelector('#ci-profile-wrap');
-        if (!sel || !wrap) return;
-
-        // 기존 analysisProfileId 저장값도 자동 이전해 선택을 유지함.
-        if (_analysisProfileId === null) {
-            const globalSettings = ensureGlobalSettings();
-            const saved = globalSettings.connectionProfileId ?? globalSettings.analysisProfileId;
-            if (saved) _analysisProfileId = saved;
-        }
-        const curVal = profiles.some(p => p.id === _analysisProfileId)
-            ? _analysisProfileId
-            : profiles[0].id;
-
-        sel.innerHTML = '';
-        profiles.forEach(p => {
-            const opt = document.createElement('option');
-            opt.value = p.id; opt.textContent = p.name;
-            if (p.id === curVal) opt.selected = true;
-            sel.appendChild(opt);
+        const seen = new Set();
+        profiles = (getConnectionProfiles() ?? []).filter(profile => {
+            if (!profile.id || seen.has(profile.id)) return false;
+            seen.add(profile.id);
+            return true;
         });
-        _analysisProfileId = curVal;
-        ensureGlobalSettings().connectionProfileId = curVal;
-        save();
-        wrap.style.display = '';
-        console.log('[CI] 프로필 패널 업데이트 완료');
-    } catch (e) {
-        console.warn('[CI] 프로필 로드 실패 (무시):', e.message);
+    } catch (error) {
+        failed = true;
+        console.warn('[CI] 연결 프로필 목록 불러오기 실패:', error.message);
     }
+    for (const profile of profiles) select.add(new Option(profile.name || profile.id, profile.id));
+    if (saved && !profiles.some(profile => profile.id === saved)) {
+        const missing = new Option('저장된 프로필 (현재 목록에 없음)', saved);
+        missing.disabled = true;
+        select.add(missing);
+    }
+    select.value = saved;
+    status.textContent = failed
+        ? '프로필 목록을 불러오지 못했어요. 설정을 닫았다 다시 열어주세요.'
+        : !profiles.length
+            ? '사용 가능한 연결 프로필이 없어요. 실리태번 연결 관리자에서 프로필을 만든 뒤 설정을 다시 열어주세요.'
+            : saved && !profiles.some(profile => profile.id === saved)
+                ? '저장된 프로필을 찾을 수 없어요. 사용할 프로필을 다시 선택해주세요.'
+                : '';
+    status.hidden = !status.textContent;
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
@@ -1213,7 +1207,7 @@ jQuery(() => {
     try { _installFetchHook(); } catch (_) {}
 
     try { ensureSettings(); } catch (_) {}
-    setupPanel();
+    document.getElementById('ci-drawer')?.remove();
     setupWand();
 
     (async () => {
@@ -1229,7 +1223,7 @@ jQuery(() => {
                 console.warn('[CI] setExtensionPrompt 없음! 주입이 작동하지 않을 수 있어요.');
             }
 
-            await loadProfilesIntoPanel();
+            renderConnectionProfiles();
 
             const { eventSource, event_types } = api;
             if (eventSource && event_types) {

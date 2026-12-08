@@ -173,7 +173,8 @@ test('최종 옵션은 하나이고 옛 최하단은 별칭으로 호환하며 d
     const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'));
     assert.equal(manifest.display_name, 'CardInject');
     assert.equal(manifest.generate_interceptor, 'ciInterceptor');
-    assert.equal(manifest.version, '1.0.6');
+    const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+    assert.equal(manifest.version, pkg.version);
 });
 
 test('다른 확장이 앞부분을 재작성해도 이미 마지막인 자기 지시문을 중복하거나 삭제하지 않는다', () => {

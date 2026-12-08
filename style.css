@@ -1,10 +1,22 @@
-/* CardInject — white/gray, sticky header/footer, full modal scroll */
+/* CardInject — colors inherit the active SillyTavern theme. */
+#ci-modal, .ci-own-toast {
+    --ci-bg: var(--SmartThemeBlurTintColor, #202229);
+    --ci-fg: var(--SmartThemeBodyColor, #ededf2);
+    --ci-border: var(--SmartThemeBorderColor, color-mix(in srgb, var(--ci-fg) 25%, transparent));
+    --ci-accent: var(--SmartThemeQuoteColor, var(--ci-fg));
+    --ci-muted: color-mix(in srgb, var(--ci-fg) 70%, transparent);
+    --ci-surface: color-mix(in srgb, var(--ci-fg) 4%, var(--ci-bg));
+    --ci-hover: color-mix(in srgb, var(--ci-fg) 10%, var(--ci-bg));
+    --ci-selected: color-mix(in srgb, var(--ci-accent) 22%, var(--ci-bg));
+    --ci-shadow: var(--SmartThemeShadowColor, rgb(0 0 0 / 25%));
+}
+
 
 #ci-backdrop {
     display: none;
     position: fixed !important;
     inset: 0 !important;
-    background: rgba(0,0,0,0.35);
+    background: var(--SmartThemeShadowColor, rgb(0 0 0 / 35%));
     z-index: 99998 !important;
 }
 
@@ -25,25 +37,25 @@
     -webkit-overflow-scrolling: touch !important;
     overscroll-behavior: contain;
 
-    background: #fff;
+    background: var(--ci-bg);
     border-radius: 16px;
     flex-direction: column;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.14), 0 1px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 8px 32px var(--ci-shadow), 0 1px 4px var(--ci-shadow);
 
-    font-family: 'Segoe UI', -apple-system, 'Noto Sans KR', sans-serif;
-    color: #111;
+    font-family: inherit;
+    color: var(--ci-fg);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* 텍스트 그림자/블러 전체 제거 */
+/* Keep foreground legible without affecting other extensions. */
 #ci-modal *, #ci-modal *::before, #ci-modal *::after {
     text-shadow: none !important;
     filter: none !important;
     -webkit-filter: none !important;
 }
-#ci-modal { box-shadow: 0 8px 32px rgba(0,0,0,0.14), 0 1px 4px rgba(0,0,0,0.08) !important; }
-.ci-knob::before { box-shadow: 0 1px 3px rgba(0,0,0,.2) !important; }
+#ci-modal { box-shadow: 0 8px 32px var(--ci-shadow), 0 1px 4px var(--ci-shadow) !important; }
+.ci-knob::before { box-shadow: 0 1px 3px var(--ci-shadow) !important; }
 
 /* ── Header: 상단 고정 ── */
 .ci-header {
@@ -52,69 +64,69 @@
     z-index: 10;
     display: flex; align-items: center; justify-content: space-between;
     padding: 16px 20px 14px;
-    border-bottom: 1px solid #ebebeb;
-    background: #fff;
+    border-bottom: 1px solid var(--ci-border);
+    background: var(--ci-bg);
 }
 .ci-title {
     display: flex; align-items: center; gap: 9px;
-    font-size: 15px; font-weight: 700; color: #111;
+    font-size: 15px; font-weight: 700; color: var(--ci-fg);
 }
 .ci-icon {
-    width: 28px; height: 28px; background: #111;
+    width: 28px; height: 28px; background: var(--ci-selected);
     border-radius: 8px; display: flex; align-items: center;
-    justify-content: center; color: #fff; font-size: 12px; flex-shrink: 0;
+    justify-content: center; color: var(--ci-fg); font-size: 12px; flex-shrink: 0;
 }
 .ci-x {
     background: none; border: none; width: 28px; height: 28px;
-    border-radius: 7px; font-size: 20px; color: #aaa;
+    border-radius: 7px; font-size: 20px; color: var(--ci-muted);
     cursor: pointer; display: flex; align-items: center;
     justify-content: center; padding: 0; line-height: 1;
     transition: background .15s, color .15s;
 }
-.ci-x:hover { background: #f2f2f2; color: #333; }
+.ci-x:hover { background: var(--ci-hover); color: var(--ci-fg); }
 
 /* ── Char bar ── */
 .ci-charbar {
     display: flex; align-items: center; gap: 8px;
-    padding: 10px 20px; background: #fafafa;
-    border-bottom: 1px solid #ebebeb;
+    padding: 10px 20px; background: var(--ci-surface);
+    border-bottom: 1px solid var(--ci-border);
 }
-.ci-char-ico { font-size: 13px; color: #888; flex-shrink: 0; }
+.ci-char-ico { font-size: 13px; color: var(--ci-muted); flex-shrink: 0; }
 .ci-char-sel {
-    flex: 1; background: #fff; border: 1px solid #ddd;
+    flex: 1; background: var(--ci-bg); border: 1px solid var(--ci-border);
     border-radius: 8px; padding: 6px 10px;
-    font-size: 13px; font-weight: 600; color: #111;
+    font-size: 13px; font-weight: 600; color: var(--ci-fg);
     outline: none; cursor: pointer; font-family: inherit;
     transition: border-color .15s;
 }
-.ci-char-sel:focus { border-color: #888; }
+.ci-char-sel:focus { border-color: var(--ci-border); }
 .ci-pill {
-    background: #111; color: #fff;
+    background: var(--ci-selected); color: var(--ci-fg);
     font-size: 11px; font-weight: 700;
     padding: 2px 9px; border-radius: 20px;
     white-space: nowrap; flex-shrink: 0;
 }
 
 /* ── Analyze zone ── */
-.ci-top { padding: 14px 20px 10px; background: #fff; }
+.ci-top { padding: 14px 20px 10px; background: var(--ci-bg); }
 .ci-analyze-btn {
-    width: 100%; padding: 12px; background: #111; color: #fff;
+    width: 100%; padding: 12px; background: var(--ci-selected); color: var(--ci-fg);
     border: none; border-radius: 10px;
     font-size: 14px; font-weight: 700; cursor: pointer;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     transition: background .15s, transform .1s; font-family: inherit;
 }
-.ci-analyze-btn:hover:not(:disabled) { background: #333; transform: translateY(-1px); }
-.ci-analyze-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+.ci-analyze-btn:hover:not(:disabled) { background: var(--ci-hover); transform: translateY(-1px); }
+.ci-analyze-btn:disabled { background: var(--ci-hover); cursor: not-allowed; transform: none; }
 .ci-status {
-    margin-top: 8px; font-size: 12px; color: #999;
+    margin-top: 8px; font-size: 12px; color: var(--ci-muted);
     text-align: center; min-height: 16px;
 }
-.ci-s-ok   { color: #2a7a2a !important; }
-.ci-s-err  { color: #c00 !important; }
-.ci-s-load { color: #555 !important; }
+.ci-s-ok   { color: var(--ci-accent) !important; }
+.ci-s-err  { color: var(--ci-accent) !important; }
+.ci-s-load { color: var(--ci-muted) !important; }
 
-.ci-sep { height: 1px; background: #ebebeb; }
+.ci-sep { height: 1px; background: var(--ci-surface); }
 
 /* ── 카테고리 목록: 자연 흐름, 모달 전체가 스크롤 ── */
 .ci-list {
@@ -126,25 +138,25 @@
 .ci-empty {
     display: flex; flex-direction: column; align-items: center;
     justify-content: center; padding: 48px 20px; gap: 12px;
-    color: #ccc; text-align: center;
+    color: var(--ci-muted); text-align: center;
 }
 .ci-empty i { font-size: 28px; }
-.ci-empty p { margin: 0; font-size: 13px; line-height: 1.7; color: #aaa; }
+.ci-empty p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ci-muted); }
 
 /* ── Card ── */
 .ci-card {
-    background: #fff; border: 1px solid #e0e0e0;
+    background: var(--ci-bg); border: 1px solid var(--ci-border);
     border-radius: 10px;
     /* overflow: hidden 제거 — 내용 짤리지 않게 */
     transition: border-color .15s, opacity .15s;
 }
-.ci-card:hover { border-color: #bbb; }
+.ci-card:hover { border-color: var(--ci-border); }
 .ci-card.ci-off { opacity: .4; }
 
 .ci-card-top {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 13px; background: #fafafa;
-    border-bottom: 1px solid #ebebeb;
+    padding: 10px 13px; background: var(--ci-surface);
+    border-bottom: 1px solid var(--ci-border);
     border-radius: 10px 10px 0 0;
     gap: 10px;
 }
@@ -156,50 +168,51 @@
     padding: 2px 7px; border-radius: 20px; flex-shrink: 0;
     border: 1px solid currentColor;
 }
-.ci-imp-high   { color: #c00; background: #fff0f0; }
-.ci-imp-medium { color: #885500; background: #fff8ee; }
-.ci-imp-low    { color: #2a7a2a; background: #f0fff0; }
+.ci-imp-high   { color: var(--ci-accent); background: var(--ci-surface); }
+.ci-imp-medium { color: var(--ci-accent); background: var(--ci-surface); }
+.ci-imp-low    { color: var(--ci-accent); background: var(--ci-surface); }
 
 .ci-cname {
-    font-size: 13px; font-weight: 700; color: #111;
+    font-size: 13px; font-weight: 700; color: var(--ci-fg);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     border: 1px solid transparent; background: none;
     padding: 2px 4px; border-radius: 5px; outline: none;
     font-family: inherit; flex: 1; min-width: 0;
     transition: border-color .15s, background .15s;
 }
-.ci-cname:hover  { background: #f2f2f2; }
-.ci-cname:focus  { border-color: #bbb; background: #fff; white-space: normal; }
+.ci-cname:hover  { background: var(--ci-hover); }
+.ci-cname:focus  { border-color: var(--ci-border); background: var(--ci-bg); white-space: normal; }
 
 .ci-chevron {
     background: none; border: none; width: 26px; height: 26px;
-    border-radius: 6px; color: #aaa; cursor: pointer; font-size: 11px;
+    border-radius: 6px; color: var(--ci-muted); cursor: pointer; font-size: 11px;
     display: flex; align-items: center; justify-content: center; padding: 0;
     transition: background .15s, color .15s;
 }
-.ci-chevron:hover { background: #eee; color: #333; }
-.ci-del-btn:hover { background: #fff0f0; color: #c00; }
+.ci-chevron:hover { background: var(--ci-hover); color: var(--ci-fg); }
+.ci-del-btn:hover { background: var(--ci-surface); color: var(--ci-accent); }
 
 /* Toggle */
 .ci-tog { position: relative; width: 36px; height: 20px; display: inline-block; cursor: pointer; }
 .ci-tog input { opacity: 0; width: 0; height: 0; }
-.ci-knob { position: absolute; inset: 0; background: #ddd; border-radius: 20px; transition: background .2s; }
+.ci-knob { position: absolute; inset: 0; background: var(--ci-hover); border-radius: 20px; transition: background .2s; }
 .ci-knob::before {
     content: ''; position: absolute; width: 14px; height: 14px;
-    left: 3px; bottom: 3px; background: #fff; border-radius: 50%;
+    left: 3px; bottom: 3px; background: var(--ci-fg); border-radius: 50%;
     transition: transform .2s;
 }
-.ci-tog input:checked + .ci-knob           { background: #111; }
+.ci-tog input:checked + .ci-knob           { background: var(--ci-accent); }
+.ci-tog input:checked + .ci-knob::before { background: var(--ci-bg); }
 .ci-tog input:checked + .ci-knob::before   { transform: translateX(16px); }
 
 /* Textarea — 카드 내부 스크롤 */
 .ci-textarea-wrap { padding: 10px 13px 0; }
 .ci-ta {
     width: 100%; box-sizing: border-box; padding: 9px 11px;
-    background: #fafafa; border: 1px solid #e0e0e0;
+    background: var(--ci-surface); border: 1px solid var(--ci-border);
     border-radius: 8px;
-    font-size: 12.5px; color: #111; line-height: 1.6;
-    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 12.5px; color: var(--ci-fg); line-height: 1.6;
+    font-family: inherit;
     resize: vertical; outline: none;
     min-height: 100px;
     max-height: 260px;
@@ -208,25 +221,25 @@
     transition: border-color .15s;
     display: block;
 }
-.ci-ta:focus { border-color: #888; background: #fff; }
+.ci-ta:focus { border-color: var(--ci-border); background: var(--ci-bg); }
 
 /* Google 번역 미리보기 — 원문 주입 내용과 완전히 분리 */
 .ci-translation {
     margin-top: 6px;
     padding: 10px 11px;
-    background: #f5f7f9;
-    border: 1px solid #dfe4e8;
+    background: var(--ci-surface);
+    border: 1px solid var(--ci-border);
     border-radius: 8px;
 }
 .ci-translation[hidden] { display: none !important; }
 .ci-translation-label {
     margin-bottom: 6px;
-    color: #777;
+    color: var(--ci-muted);
     font-size: 10.5px;
     font-weight: 700;
 }
 .ci-translation-text {
-    color: #222;
+    color: var(--ci-fg);
     font-size: 12.5px;
     line-height: 1.65;
     white-space: pre-wrap;
@@ -237,21 +250,21 @@
 .ci-card-body {
     padding: 10px 13px 12px;
     display: flex; flex-direction: column; gap: 8px;
-    background: #fff;
+    background: var(--ci-bg);
     border-radius: 0 0 10px 10px;
 }
 .ci-row { display: flex; align-items: center; gap: 10px; }
-.ci-lbl { font-size: 11px; color: #888; font-weight: 600; white-space: nowrap; min-width: 36px; }
+.ci-lbl { font-size: 11px; color: var(--ci-muted); font-weight: 600; white-space: nowrap; min-width: 36px; }
 
 .ci-sel {
-    flex: 1; padding: 7px 9px; background: #fff;
-    border: 1px solid #ddd; border-radius: 7px;
-    font-size: 12px; color: #111; outline: none; cursor: pointer;
+    flex: 1; padding: 7px 9px; background: var(--ci-bg);
+    border: 1px solid var(--ci-border); border-radius: 7px;
+    font-size: 12px; color: var(--ci-fg); outline: none; cursor: pointer;
     font-family: inherit; transition: border-color .15s;
     /* 선택지가 길어도 잘리지 않게 */
     min-width: 0;
 }
-.ci-sel:focus { border-color: #888; }
+.ci-sel:focus { border-color: var(--ci-border); }
 
 /* Depth 입력 — 확실히 보이게 */
 .ci-depth-row {
@@ -260,19 +273,19 @@
 }
 .ci-num {
     width: 72px; padding: 7px 10px; text-align: center;
-    background: #fff; border: 1.5px solid #aaa;
-    border-radius: 7px; font-size: 14px; font-weight: 600; color: #111;
+    background: var(--ci-bg); border: 1.5px solid var(--ci-border);
+    border-radius: 7px; font-size: 14px; font-weight: 600; color: var(--ci-fg);
     outline: none; font-family: inherit;
     /* 모바일 숫자 키패드 */
     inputmode: numeric;
     -webkit-appearance: textfield;
     appearance: textfield;
 }
-.ci-num:focus { border-color: #333; background: #f9f9f9; }
+.ci-num:focus { border-color: var(--ci-border); background: var(--ci-surface); }
 /* number 스피너 제거 */
 .ci-num::-webkit-outer-spin-button,
 .ci-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.ci-hint { font-size: 11px; color: #bbb; }
+.ci-hint { font-size: 11px; color: var(--ci-muted); }
 
 /* ── Footer: 하단 고정 ── */
 .ci-foot {
@@ -280,31 +293,31 @@
     bottom: 0;
     z-index: 10;
     display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 20px; border-top: 1px solid #ebebeb;
-    background: #fafafa; gap: 10px;
+    padding: 12px 20px; border-top: 1px solid var(--ci-border);
+    background: var(--ci-surface); gap: 10px;
 }
 .ci-pri {
-    padding: 9px 20px; background: #111; color: #fff;
+    padding: 9px 20px; background: var(--ci-selected); color: var(--ci-fg);
     border: none; border-radius: 9px; font-size: 13px; font-weight: 700;
     cursor: pointer; display: flex; align-items: center; gap: 6px;
     transition: background .15s; font-family: inherit;
 }
-.ci-pri:hover { background: #333; }
+.ci-pri:hover { background: var(--ci-hover); }
 .ci-sec {
-    padding: 9px 16px; background: #fff; color: #333;
-    border: 1px solid #ddd; border-radius: 9px;
+    padding: 9px 16px; background: var(--ci-bg); color: var(--ci-fg);
+    border: 1px solid var(--ci-border); border-radius: 9px;
     font-size: 13px; font-weight: 600; cursor: pointer;
     display: flex; align-items: center; gap: 6px;
     transition: background .15s, border-color .15s; font-family: inherit;
 }
-.ci-sec:hover { background: #f5f5f5; border-color: #bbb; }
+.ci-sec:hover { background: var(--ci-hover); border-color: var(--ci-border); }
 .ci-ghost {
-    padding: 9px 12px; background: none; color: #aaa; border: none;
+    padding: 9px 12px; background: none; color: var(--ci-muted); border: none;
     border-radius: 9px; font-size: 13px; cursor: pointer;
     display: flex; align-items: center; gap: 6px;
     transition: background .15s, color .15s; font-family: inherit;
 }
-.ci-ghost:hover { background: #f2f2f2; color: #555; }
+.ci-ghost:hover { background: var(--ci-hover); color: var(--ci-muted); }
 
 /* CI 자체 토스트 (ST의 공용 toastr는 절대 건드리지 않음 — 건드리면 ST 네이티브
    토스트까지 다 같이 망가짐, 실제로 한 번 그런 적 있음) — 작고 눈에 덜 띄게 */
@@ -313,16 +326,16 @@
     top: 10px;
     left: 50%;
     z-index: 999999;
-    background: #111;
-    color: #fff;
+    background: var(--ci-selected);
+    color: var(--ci-fg);
     padding: 5px 12px;
     border-radius: 20px;
     font-size: 11px;
     font-weight: 600;
-    font-family: 'Segoe UI', -apple-system, 'Noto Sans KR', sans-serif;
+    font-family: inherit;
     max-width: 200px;
     text-align: center;
-    box-shadow: 0 2px 10px rgba(0,0,0,.18);
+    box-shadow: 0 2px 10px var(--ci-shadow);
     opacity: 0;
     transition: opacity .18s, transform .18s;
     pointer-events: none;
@@ -332,4 +345,23 @@
     opacity: .92;
     transform: translateX(-50%) translateY(3px);
 }
-/* success/error/warning 구분 없이 전부 까만 배경 + 흰 글씨로 통일 */
+/* Toasts share the current theme without changing SillyTavern toastr. */
+
+/* Settings stay inside the CardInject window, beside the close action. */
+#ci-modal { border: 1px solid var(--ci-border); backdrop-filter: blur(var(--blurStrength, 10px)); }
+#ci-modal [hidden] { display: none !important; }
+#ci-modal .ci-header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+#ci-modal .ci-settings-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 7px; min-height: 28px; border: 1px solid var(--ci-border); border-radius: 6px;
+    background: transparent; color: var(--ci-fg); font: inherit; font-size: 12px; cursor: pointer;
+}
+#ci-modal .ci-settings-btn:hover, #ci-modal .ci-settings-btn[aria-expanded="true"] { background: var(--ci-selected); }
+#ci-modal .ci-settings-panel { padding: 12px 20px; background: var(--ci-surface); border-bottom: 1px solid var(--ci-border); }
+#ci-modal .ci-settings-panel label { display: block; margin-bottom: 6px; color: var(--ci-fg); font-size: 12px; font-weight: 600; }
+#ci-modal #ci-profile-sel { width: 100%; box-sizing: border-box; }
+#ci-modal .ci-settings-help { margin: 7px 0 0; color: var(--ci-muted); font-size: 11px; line-height: 1.5; }
+#ci-modal :is(button, select, textarea, input):focus-visible { outline: 2px solid var(--ci-accent); outline-offset: 2px; }
+#ci-modal select option, #ci-modal select optgroup { background: var(--ci-bg); color: var(--ci-fg); }
+#ci-modal .ci-char-sel { min-width: 0; }
+.ci-own-toast { border: 1px solid var(--ci-border); }
