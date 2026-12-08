@@ -108,7 +108,7 @@
 }
 
 /* ── Analyze zone ── */
-.ci-top { padding: 14px 20px 10px; background: var(--ci-bg); }
+.ci-top { padding: 14px 20px 8px; background: var(--ci-bg); }
 .ci-analyze-btn {
     width: 100%; padding: 12px; background: var(--ci-selected); color: var(--ci-fg);
     border: none; border-radius: 10px;
@@ -119,9 +119,10 @@
 .ci-analyze-btn:hover:not(:disabled) { background: var(--ci-hover); transform: translateY(-1px); }
 .ci-analyze-btn:disabled { background: var(--ci-hover); cursor: not-allowed; transform: none; }
 .ci-status {
-    margin-top: 8px; font-size: 12px; color: var(--ci-muted);
-    text-align: center; min-height: 16px;
+    margin: 8px 0 0; font-size: 12px; color: var(--ci-muted);
+    text-align: center;
 }
+.ci-status:empty { display: none; }
 .ci-s-ok   { color: var(--ci-accent) !important; }
 .ci-s-err  { color: var(--ci-accent) !important; }
 .ci-s-load { color: var(--ci-muted) !important; }
@@ -130,7 +131,7 @@
 
 /* ── 카테고리 목록: 자연 흐름, 모달 전체가 스크롤 ── */
 .ci-list {
-    padding: 12px 20px 8px;
+    padding: 8px 20px;
     display: flex; flex-direction: column; gap: 8px;
     /* overflow 없음 — 모달이 스크롤 */
 }
@@ -353,10 +354,12 @@
 #ci-modal .ci-header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 #ci-modal .ci-settings-btn {
     display: inline-flex; align-items: center; justify-content: center;
-    padding: 4px 7px; min-height: 28px; border: 1px solid var(--ci-border); border-radius: 6px;
-    background: transparent; color: var(--ci-fg); font: inherit; font-size: 12px; cursor: pointer;
+    width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px;
+    background: transparent; color: var(--ci-fg); box-shadow: none; cursor: pointer;
 }
-#ci-modal .ci-settings-btn:hover, #ci-modal .ci-settings-btn[aria-expanded="true"] { background: var(--ci-selected); }
+#ci-modal .ci-settings-btn:hover { background: var(--ci-hover); }
+#ci-modal .ci-settings-btn[aria-expanded="true"] { color: var(--ci-accent); }
+#ci-modal .ci-settings-btn svg { display: block; flex-shrink: 0; }
 #ci-modal .ci-settings-panel { padding: 12px 20px; background: var(--ci-surface); border-bottom: 1px solid var(--ci-border); }
 #ci-modal .ci-settings-panel label { display: block; margin-bottom: 6px; color: var(--ci-fg); font-size: 12px; font-weight: 600; }
 #ci-modal #ci-profile-sel { width: 100%; box-sizing: border-box; }
@@ -365,3 +368,9 @@
 #ci-modal select option, #ci-modal select optgroup { background: var(--ci-bg); color: var(--ci-fg); }
 #ci-modal .ci-char-sel { min-width: 0; }
 .ci-own-toast { border: 1px solid var(--ci-border); }
+
+/* Hide only scrollbar decoration; wheel, touch and keyboard scrolling remain. */
+#ci-modal, #ci-modal .ci-ta { scrollbar-width: none !important; }
+#ci-modal::-webkit-scrollbar, #ci-modal .ci-ta::-webkit-scrollbar {
+    display: none !important; width: 0 !important; height: 0 !important;
+}
