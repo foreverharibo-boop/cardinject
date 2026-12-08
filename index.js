@@ -1,5 +1,5 @@
 // CardInject
-import { applyCategoryInjections, chatEvidence, mainRequestDecision, requestFingerprint, resolveContent } from './injection-runtime.js';
+import { applyCategoryInjections, chatEvidence, mainRequestDecision, requestFingerprint, resolveContent, normalizePresetPosition } from './injection-runtime.js';
 import { hasHookOwner, markHookOwner } from './hook-chain.js';
 import { FINAL_REQUEST_STATE, detachFinalInjection, appendFinalInjection } from './final-injection.js';
 
@@ -19,7 +19,7 @@ const PT = { IN_PROMPT: 0, IN_CHAT: 1, BEFORE_PROMPT: 2 };
 // fetch hook 전용 타입
 const PT_NOTE = 12;    // 작가노트 본문 뒤에 삽입, 위치가 없으면 설정된 depth로 대체
 const PT_FINAL = 14; // 전송 직전 마지막 system 지시문, 표준 depth 등록 없음
-const PT_PRESET_REL = 13; // 특정 프리셋 프롬프트 바로 앞/뒤 (동적, POSITIONS 테이블 밖에서 처리)
+const PT_PRESET_REL = 13; // 특정 프리셋 프롬프트 바로 뒤 (동적, POSITIONS 테이블 밖에서 처리)
 
 // 프리셋·후속 확장에 따라 조립 순서는 달라질 수 있다.
 // 최종 위치는 depth 등록 없이 전송 메시지 배열 끝에서 처리한다.
@@ -47,7 +47,8 @@ const POSITION_ALIASES = {
 };
 
 function _resolvePosition(key) {
-    if (typeof key === 'string' && (key.startsWith('preset_after_') || key.startsWith('preset_before_'))) {
+    key = normalizePresetPosition(key);
+    if (typeof key === 'string' && key.startsWith('preset_after_')) {
         return { label: key, type: PT_PRESET_REL, depth: 0 };
     }
     return POSITIONS[key] || POSITIONS[POSITION_ALIASES[key]] || POSITIONS.sys_top;
@@ -55,7 +56,7 @@ function _resolvePosition(key) {
 
 // ── 프리셋 프롬프트 목록 불러오기 ────────────────────────────────────────────
 // ST의 OpenAI/Chat Completion 프리셋에 등록된 프롬프트 항목들의 목록을 읽어와서
-// 카테고리 위치를 "이 프리셋 앞/뒤"로 지정할 수 있게 함.
+// 카테고리 위치를 "이 프리셋 뒤"로 지정할 수 있게 함.
 function _getPresetPrompts() {
     const oai = _api?.oai_settings
         ?? window.oai_settings
@@ -94,15 +95,14 @@ function _getPresetPrompts() {
     return result;
 }
 
-// 카테고리 위치 select에 붙일 "프리셋 프롬프트 앞/뒤" 동적 옵션 HTML 생성
+// 카테고리 위치 select에 붙일 "프리셋 프롬프트 뒤" 동적 옵션 HTML 생성
 function _presetRelOptionsHtml(currentPosition) {
+    currentPosition = normalizePresetPosition(currentPosition);
     const prompts = _getPresetPrompts();
     if (!prompts.length) return '';
     const opts = prompts.map(p => {
         const afterVal  = `preset_after_${p.identifier}`;
-        const beforeVal = `preset_before_${p.identifier}`;
-        return `<option value="${esc(afterVal)}" ${currentPosition===afterVal?'selected':''}>${esc(p.name)} 다음</option>` +
-               `<option value="${esc(beforeVal)}" ${currentPosition===beforeVal?'selected':''}>${esc(p.name)} 앞</option>`;
+        return `<option value="${esc(afterVal)}" ${currentPosition===afterVal?'selected':''}>${esc(p.name)} 다음</option>`;
     }).join('');
     return `<optgroup label="── 프리셋 프롬프트 기준 ──">${opts}</optgroup>`;
 }
@@ -997,7 +997,7 @@ function render() {
           ${_resolvePosition(c.position).type === PT_PRESET_REL ? `
           <div class="ci-row">
             <span class="ci-lbl">방식</span>
-            <span class="ci-hint">선택한 프리셋 프롬프트 바로 옆에 삽입됨</span>
+            <span class="ci-hint">선택한 프리셋 프롬프트 바로 뒤에 삽입됨</span>
           </div>`:''}
         </div>
       </div>`;

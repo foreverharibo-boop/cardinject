@@ -1,6 +1,8 @@
 // Request-only injection helpers. No saved preset or chat records are mutated.
 const MAIN_TYPES = new Set(['normal', 'regenerate', 'swipe', 'continue']);
 const ALIASES = { sys_bottom: 'sys_top', after_char: 'sys_top', chat_top: 'sys_top', chat_deep: 'chat_recent', chat_mid: 'chat_recent', chat_bottom: 'chat_recent', pre_assist: 'with_note' };
+// Legacy 'before' settings now resolve to the same preset entry's following position.
+export const normalizePresetPosition = position => typeof position === 'string' ? position.replace(/^preset_before_/, 'preset_after_') : position;
 export const normalizeText = value => String(value ?? '').replace(/\s+/gu, ' ').trim();
 export const messageText = message => typeof message?.content === 'string' ? message.content
     : Array.isArray(message?.content) ? message.content.filter(part => typeof part?.text === 'string').map(part => part.text).join('\n')
@@ -171,7 +173,7 @@ export function applyCategoryInjections(body, categories, { names = {}, presets 
     const anchorOptions = { presets, prepared, names, substitute, noteText };
     (categories ?? []).forEach((cat, ordinal) => {
         if (!cat?.enabled || !cat.content?.trim()) return;
-        const key = String(cat.key || ordinal), position = ALIASES[cat.position] || cat.position || 'sys_top';
+        const key = String(cat.key || ordinal), position = normalizePresetPosition(ALIASES[cat.position] || cat.position || 'sys_top');
         const content = String(cat.resolvedContent ?? resolveContent(cat.content, names, substitute)).trim();
         if (!content) return;
         const prior = allocated.get(content) || 0;

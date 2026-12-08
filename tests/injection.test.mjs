@@ -46,12 +46,14 @@ test('최상단과 최근 메시지 depth를 실제 system 역할로 주입하�
     assert.equal(report.missing.length, 0);
 });
 
-test('프리셋이 합쳐져 있어도 항목 경계에 삽입하고 같은 위치의 카테고리 순서를 유지한다', () => {
+test('프리셋 뒤에 목록 순서대로 삽입하며 옛 앞 설정도 같은 뒤 위치로 해석한다', () => {
     const body = { messages: [{ role: 'developer', content: 'FIRST\nTarget   line.\nLAST' }] };
     const opts = { presets: [{ identifier: 'target', content: 'Target line.' }] };
     const cats = [category('A', 'preset_after_target'), category('B', 'preset_after_target'), category('BEFORE', 'preset_before_target')];
+    const snapshot = structuredClone(cats);
     applyCategoryInjections(body, cats, opts);
-    assert.deepEqual(body.messages.map(item => item.content), ['FIRST\n', 'CI_BEFORE', 'Target   line.', 'CI_A\n\nCI_B', '\nLAST']);
+    assert.deepEqual(cats, snapshot, '저장된 카테고리 원문은 변경하지 않는다');
+    assert.deepEqual(body.messages.map(item => item.content), ['FIRST\nTarget   line.', 'CI_A\n\nCI_B\n\nCI_BEFORE', '\nLAST']);
     const again = applyCategoryInjections(body, cats, opts);
     assert.equal(again.changed, false);
     assert.equal(body.messages.filter(item => typeof item.content === 'string' && item.content.includes('CI_A')).length, 1);

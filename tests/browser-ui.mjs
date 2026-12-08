@@ -31,7 +31,8 @@ window.saved=0; window.requests=[]; window.profileFailure=false;
 window.profiles=[{id:'a',name:'Analysis A'},{id:'b',name:'Analysis B'}];
 window.saveSettingsDebounced=()=>{saved++;localStorage.setItem('ci-settings',JSON.stringify(context.extensionSettings.cardinject));};
 window.context={characterId:0,characters:[{name:'Test character',avatar:'test.png',description:'Patient and thoughtful.'}],
- chat:[{is_user:true,mes:'Hello'}],extensionSettings:{cardinject:JSON.parse(localStorage.getItem('ci-settings')||'null')||{analysisProfileId:'b',perChar:{'test.png':{categories:[{key:'trait',name:'Personality',content:'Patient',importance:'high',position:'sys_top',enabled:true,expanded:true}]}}}},
+ chat:[{is_user:true,mes:'Hello'}],oaiSettings:{prompts:[{identifier:'rules',name:'Rules',content:'Rules'},{identifier:'style',name:'Style',content:'Style'}],prompt_order:[{character_id:100001,order:[{identifier:'rules',enabled:true},{identifier:'style',enabled:true}]}]},
+ extensionSettings:{cardinject:JSON.parse(localStorage.getItem('ci-settings')||'null')||{analysisProfileId:'b',perChar:{'test.png':{categories:[{key:'trait',name:'Personality',content:'Patient',importance:'high',position:'preset_before_rules',enabled:true,expanded:true}]}}}},
  eventSource:{on(){},removeListener(){}},eventTypes:{},setExtensionPrompt(){},
  ConnectionManagerRequestService:{
   getSupportedProfiles(){if(profileFailure)throw Error('Fixture unavailable');return profiles;},
@@ -67,6 +68,9 @@ test('in-window profile settings preserve selection, isolate main chat, and foll
     assert.equal(await page.locator('#ci-drawer').count(),0);
     assert.equal(await page.locator('#foreign-panel').textContent(),'Keep');
     assert.equal(await page.locator('#ci-settings-panel').isVisible(),false);
+    assert.equal(await page.locator('#ci-list option[value^="preset_before_"]').count(),0);
+    assert.equal(await page.locator('#ci-list option[value^="preset_after_"]').count(),2);
+    assert.equal(await page.locator('#ci-list select.ci-sel').first().inputValue(),'preset_after_rules');
     assert.equal(await page.locator('#ci-settings-toggle').textContent().then(text=>text.trim()),'');
     assert.equal(await page.locator('#ci-settings-toggle svg').count(),1);
     assert.equal(await page.locator('#ci-settings-toggle').getAttribute('aria-label'),'연결 프로필 설정');
